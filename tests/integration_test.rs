@@ -7,8 +7,7 @@ use sigmaos_build::{BuildConfig, BuildSystem, BuildType};
 fn crate_links_and_runs() {
     // Arrange
     let mut sys = BuildSystem::new();
-    let config = BuildConfig::new("test-build")
-        .with_build_type(BuildType::Release);
+    let config = BuildConfig::new("test-build").with_build_type(BuildType::Release);
 
     // Act
     let res = sys.configure(config);

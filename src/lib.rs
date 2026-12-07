@@ -84,7 +84,9 @@ impl BuildConfig {
             return Err(BuildError::InvalidConfig("name must not be empty".into()));
         }
         if self.dependencies.iter().any(|d| d.trim().is_empty()) {
-            return Err(BuildError::InvalidConfig("dependency name must not be empty".into()));
+            return Err(BuildError::InvalidConfig(
+                "dependency name must not be empty".into(),
+            ));
         }
         Ok(())
     }
@@ -143,7 +145,10 @@ impl BuildSystem {
     pub fn configure(&mut self, config: BuildConfig) -> Result<String, BuildError> {
         config.validate()?;
         if self.builds.values().any(|b| b.config.name == config.name) {
-            return Err(BuildError::InvalidConfig(format!("duplicate build name: {}", config.name)));
+            return Err(BuildError::InvalidConfig(format!(
+                "duplicate build name: {}",
+                config.name
+            )));
         }
 
         self.next_id += 1;
@@ -161,7 +166,9 @@ impl BuildSystem {
     }
 
     pub fn start_build(&mut self, id: &str) -> Result<(), BuildError> {
-        let build = self.builds.get_mut(id)
+        let build = self
+            .builds
+            .get_mut(id)
             .ok_or_else(|| BuildError::BuildNotFound(id.to_string()))?;
         if build.status != BuildStatus::Pending {
             return Err(BuildError::BuildFailed(format!("build not pending: {id}")));
@@ -171,12 +178,18 @@ impl BuildSystem {
     }
 
     pub fn finish_build(&mut self, id: &str, success: bool) -> Result<(), BuildError> {
-        let build = self.builds.get_mut(id)
+        let build = self
+            .builds
+            .get_mut(id)
             .ok_or_else(|| BuildError::BuildNotFound(id.to_string()))?;
         if build.status != BuildStatus::Building {
             return Err(BuildError::BuildFailed(format!("build not building: {id}")));
         }
-        build.status = if success { BuildStatus::Success } else { BuildStatus::Failed };
+        build.status = if success {
+            BuildStatus::Success
+        } else {
+            BuildStatus::Failed
+        };
         build.finished_at = Some(self.next_id);
         if success {
             build.output_path = Some(build.config.output_dir.join(&build.config.name));
@@ -193,7 +206,8 @@ impl BuildSystem {
     }
 
     pub fn remove_build(&mut self, id: &str) -> Result<(), BuildError> {
-        self.builds.remove(id)
+        self.builds
+            .remove(id)
             .map(|_| ())
             .ok_or_else(|| BuildError::BuildNotFound(id.to_string()))
     }
