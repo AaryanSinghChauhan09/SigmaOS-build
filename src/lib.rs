@@ -3,6 +3,7 @@
 //! Provides build configuration, dependency resolution, and compilation
 //! pipeline management. Simulates build system without actual compilation.
 
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
 use std::path::PathBuf;
@@ -15,6 +16,7 @@ pub enum BuildError {
     CircularDependency(String),
     BuildFailed(String),
     InvalidConfig(String),
+    Io(String),
 }
 
 impl fmt::Display for BuildError {
@@ -25,6 +27,7 @@ impl fmt::Display for BuildError {
             Self::CircularDependency(c) => write!(f, "circular dependency: {c}"),
             Self::BuildFailed(m) => write!(f, "build failed: {m}"),
             Self::InvalidConfig(m) => write!(f, "invalid config: {m}"),
+            Self::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -32,7 +35,7 @@ impl fmt::Display for BuildError {
 impl std::error::Error for BuildError {}
 
 /// Build configuration.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BuildConfig {
     pub name: String,
     pub source_dir: PathBuf,
@@ -93,7 +96,7 @@ impl BuildConfig {
 }
 
 /// Build type.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum BuildType {
     Debug,
     Release,
@@ -111,7 +114,7 @@ impl BuildType {
 }
 
 /// Build status.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BuildStatus {
     Pending,
     Building,
@@ -120,7 +123,7 @@ pub enum BuildStatus {
 }
 
 /// Build instance.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Build {
     pub id: String,
     pub config: BuildConfig,
@@ -131,7 +134,7 @@ pub struct Build {
 }
 
 /// Build system manager.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct BuildSystem {
     builds: HashMap<String, Build>,
     next_id: u64,
@@ -203,6 +206,18 @@ impl BuildSystem {
 
     pub fn list_builds(&self) -> Vec<&Build> {
         self.builds.values().collect()
+    }
+
+    /// Persist build system state as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> Result<(), BuildError> {
+        let data = serde_json::to_string_pretty(self).map_err(|e| BuildError::Io(e.to_string()))?;
+        std::fs::write(path, data).map_err(|e| BuildError::Io(e.to_string()))
+    }
+
+    /// Load persisted state.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> Result<Self, BuildError> {
+        let data = std::fs::read_to_string(path).map_err(|e| BuildError::Io(e.to_string()))?;
+        serde_json::from_str(&data).map_err(|e| BuildError::Io(e.to_string()))
     }
 
     pub fn remove_build(&mut self, id: &str) -> Result<(), BuildError> {
