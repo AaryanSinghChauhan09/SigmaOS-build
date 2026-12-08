@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! Build system for SigmaOS.
 //!
 //! Provides build configuration, dependency resolution, and compilation
