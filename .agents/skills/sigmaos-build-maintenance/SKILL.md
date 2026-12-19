@@ -1,6 +1,6 @@
 ---
 name: sigmaos-build-maintenance
-description: Maintain SigmaOS-build (system): Build system with configuration, dependency resolution, and compilation pipeline
+description: "Maintain SigmaOS-build (system): Build system with configuration, dependency resolution, and compilation pipeline"
 ---
 
 # SigmaOS-build Maintenance & Parity Skill
