@@ -1,6 +1,6 @@
 # SigmaOS-build
 
-GitHub description is a placeholder; component scope remains unclassified.
+Build system with configuration, dependency resolution, and compilation pipeline.
 
 - **Category:** DevOps
 - **Engine:** build_ci
