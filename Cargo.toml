@@ -2,7 +2,7 @@
 name = "sigmaos-build"
 version = "0.1.0"
 edition = "2021"
-description = "Build system for SigmaOS"
+description = "Build system with configuration, dependency resolution, and compilation pipeline"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-build"
 
