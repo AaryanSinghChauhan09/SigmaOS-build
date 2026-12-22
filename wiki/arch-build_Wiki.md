@@ -4,7 +4,7 @@ Build system with configuration, dependency resolution, and compilation pipeline
 
 ## Component contract
 
-- **Provides:** build-system, compilation, dependency-resolution
+- **Provides:** `build-system`, `compilation`, `dependency-resolution`
 - **Maturity:** Implemented
 - **Language:** rust
 
